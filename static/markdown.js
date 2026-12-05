@@ -73,7 +73,8 @@ function appendInline(parent, text) {
   }
 }
 
-function createCodeBlock(codeText, language, blockIndex, onEditCodeBlock) {
+function createCodeBlock(codeText, language, blockIndex, options = {}) {
+  const { onEditCodeBlock, onAnalyzeComplexity } = options || {};
   const wrap = document.createElement("div");
   wrap.className = "md-code-block";
 
@@ -207,6 +208,25 @@ function createCodeBlock(codeText, language, blockIndex, onEditCodeBlock) {
     actions.appendChild(cancelBtn);
   }
 
+  if (typeof onAnalyzeComplexity === "function" && isPythonLanguage(language)) {
+    const analyzeBtn = document.createElement("button");
+    analyzeBtn.type = "button";
+    analyzeBtn.className = "md-copy-btn md-analyze-btn";
+    analyzeBtn.textContent = "✦ Complexity";
+    analyzeBtn.title = "Analyze Time & Space Complexity with Gemini Neon";
+    analyzeBtn.addEventListener("click", async () => {
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing...";
+      try {
+        await onAnalyzeComplexity(blockIndex, currentCode);
+      } catch {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Retry Complexity";
+      }
+    });
+    actions.appendChild(analyzeBtn);
+  }
+
   actions.appendChild(copyBtn);
   header.appendChild(actions);
 
@@ -259,6 +279,75 @@ export function replaceCodeBlockInMarkdown(markdown, targetIndex, newCode) {
       blockIdx += 1;
       continue;
     }
+    out.push(line);
+    i += 1;
+  }
+
+  return out.join("\n");
+}
+
+/**
+ * Insert or override a "Time and Space Complexity" section directly below the N-th fenced code block.
+ * @param {string} markdown
+ * @param {number} targetIndex
+ * @param {string} analysisMd
+ * @returns {string}
+ */
+export function upsertComplexityBelowCodeBlock(markdown, targetIndex, analysisMd) {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  let i = 0;
+  let blockIdx = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const fenceMatch = line.match(/^(\s*)(`{3,}|~{3,})([\w#+.-]*)\s*$/);
+    if (fenceMatch) {
+      const fenceChar = fenceMatch[2][0];
+      const fenceLen = fenceMatch[2].length;
+      const closeRe = new RegExp(`^\\s*${fenceChar}{${fenceLen},}\\s*$`);
+      out.push(line);
+      i += 1;
+      while (i < lines.length && !closeRe.test(lines[i])) {
+        out.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) {
+        out.push(lines[i]);
+        i += 1;
+      }
+
+      if (blockIdx === targetIndex) {
+        // Skip blank lines immediately following the code block
+        let j = i;
+        while (j < lines.length && !lines[j].trim()) {
+          j += 1;
+        }
+        // If an existing "Time and Space Complexity" section follows, skip it so we override it cleanly
+        if (j < lines.length && /^#{1,6}\s+Time and Space Complexity\b/i.test(lines[j])) {
+          j += 1;
+          while (
+            j < lines.length &&
+            !/^#{1,6}\s+/.test(lines[j]) &&
+            !/^\s*(`{3,}|~{3,})/.test(lines[j]) &&
+            !/^\s*([-*_])\1{2,}\s*$/.test(lines[j])
+          ) {
+            j += 1;
+          }
+          i = j;
+        }
+        out.push("");
+        out.push(...analysisMd.replace(/\r\n/g, "\n").trim().split("\n"));
+        // Ensure a blank line before any remaining content
+        if (i < lines.length && lines[i].trim()) {
+          out.push("");
+        }
+      }
+
+      blockIdx += 1;
+      continue;
+    }
+
     out.push(line);
     i += 1;
   }
@@ -323,7 +412,7 @@ export function renderMarkdown(markdown, defaultCodeLang = "", options = {}) {
       }
       if (i < lines.length) i += 1; // skip closing fence
       root.appendChild(
-        createCodeBlock(codeLines.join("\n"), lang, codeBlockIndex, options.onEditCodeBlock)
+        createCodeBlock(codeLines.join("\n"), lang, codeBlockIndex, options)
       );
       codeBlockIndex += 1;
       continue;

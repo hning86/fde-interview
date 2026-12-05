@@ -1,4 +1,8 @@
-import { renderMarkdown, replaceCodeBlockInMarkdown } from "./markdown.js";
+import {
+  renderMarkdown,
+  replaceCodeBlockInMarkdown,
+  upsertComplexityBelowCodeBlock,
+} from "./markdown.js";
 
 const STATUS_LABELS = {
   not_started: "Not Started",
@@ -1324,7 +1328,32 @@ function renderNotesPreviewContent() {
       : "No notes yet. Click \"Show Editor\" (or press e) to write Markdown notes.";
     el.qNotesPreview.appendChild(empty);
   } else {
-    el.qNotesPreview.appendChild(renderMarkdown(raw));
+    el.qNotesPreview.appendChild(
+      renderMarkdown(raw, "", {
+        onAnalyzeComplexity: async (blockIndex, codeText) => {
+          const qid = state.activeQuestionId;
+          if (qid === null) return;
+          const res = await fetch(apiUrl(`/api/questions/${qid}/analyze-complexity`), {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": state.csrfToken,
+            },
+            body: JSON.stringify({ code: codeText }),
+          });
+          if (!res.ok) throw new Error("Analysis failed");
+          const data = await res.json();
+          const updatedNotes = upsertComplexityBelowCodeBlock(
+            el.qNotesInput.value || "",
+            blockIndex,
+            data.analysis_md || ""
+          );
+          el.qNotesInput.value = updatedNotes;
+          renderNotesPreviewContent();
+          saveProgress(qid, { notes: updatedNotes });
+        },
+      })
+    );
   }
 }
 

@@ -1418,6 +1418,16 @@ details.collapsible[open] summary {
   background: var(--accent-hover);
 }
 
+.md-analyze-btn {
+  background: rgba(167, 139, 250, 0.22);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #ddd6fe;
+}
+
+.md-analyze-btn:hover:not(:disabled) {
+  background: rgba(167, 139, 250, 0.35);
+}
+
 .md-code-editor {
   display: block;
   width: 100%;

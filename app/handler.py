@@ -343,6 +343,11 @@ def make_handler(
             if path.startswith("/api/questions/") and path.endswith("/python"):
                 self._handle_generate_python(store, path[len("/api/questions/") : -len("/python")])
                 return
+            if path.startswith("/api/questions/") and path.endswith("/analyze-complexity"):
+                self._handle_analyze_complexity(
+                    store, path[len("/api/questions/") : -len("/analyze-complexity")]
+                )
+                return
             if path.startswith("/api/questions/") and path.endswith("/study-guide/save"):
                 self._handle_save_study_guide(store, path[len("/api/questions/") : -len("/study-guide/save")])
                 return
@@ -474,6 +479,36 @@ def make_handler(
                 return
             saved = store.save_study_guide(qid, guide_md, coach.study_guide_model, edited=True)
             self._send_json(HTTPStatus.OK, saved)
+
+        def _handle_analyze_complexity(self, store: StudyGuideStore, id_part: str) -> None:
+            if not id_part.isdigit():
+                self._send_error_json(HTTPStatus.BAD_REQUEST, "Invalid question ID")
+                return
+            qid = int(id_part)
+            q = store.get_question(qid)
+            if not q:
+                self._send_error_json(HTTPStatus.NOT_FOUND, "Question not found")
+                return
+            body = self._read_json_body()
+            if body is None:
+                return
+            code = body.get("code")
+            if not isinstance(code, str) or not code.strip() or len(code) > 20_000:
+                self._send_error_json(HTTPStatus.BAD_REQUEST, "code must be 1..20000 characters")
+                return
+            try:
+                analysis_md = coach.analyze_complexity(q, code.strip())
+            except Exception as exc:
+                logger.exception("Complexity analysis failed: %s", exc)
+                self._send_error_json(
+                    HTTPStatus.BAD_GATEWAY,
+                    "Failed to analyze complexity. Please try again.",
+                )
+                return
+            self._send_json(
+                HTTPStatus.OK,
+                {"analysis_md": analysis_md, "model": coach.study_guide_model},
+            )
 
         def _handle_update_progress(self, store: StudyGuideStore, id_part: str) -> None:
             if not id_part.isdigit():
