@@ -1492,10 +1492,17 @@ details.collapsible[open] summary {
 .notes-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.notes-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: 8px;
-  margin-bottom: 10px;
 }
 
 .notes-header h3,
@@ -1503,7 +1510,7 @@ details.collapsible[open] summary {
 
 .notes-textarea {
   width: 100%;
-  min-height: 240px;
+  min-height: 260px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
@@ -1513,6 +1520,15 @@ details.collapsible[open] summary {
   font-size: 0.88rem;
   line-height: 1.55;
   resize: vertical;
+  tab-size: 2;
+}
+
+.notes-preview {
+  min-height: 260px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .related-list {

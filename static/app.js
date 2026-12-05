@@ -37,6 +37,7 @@ const state = {
   activeQuestionId: null,
   activeQuestionDetail: null,
   activeTab: "guide",
+  notesViewMode: "edit",
   filters: {
     query: "",
     status: "all",
@@ -133,7 +134,10 @@ const el = {
   panelGuide: document.getElementById("panel-guide"),
   panelNotes: document.getElementById("panel-notes"),
   panelGemini: document.getElementById("panel-gemini"),
+  btnNotesEdit: document.getElementById("btn-notes-edit"),
+  btnNotesPreview: document.getElementById("btn-notes-preview"),
   qNotesInput: document.getElementById("q-notes-input"),
+  qNotesPreview: document.getElementById("q-notes-preview"),
   relatedQuestionsBox: document.getElementById("related-questions-box"),
   relatedQuestionsList: document.getElementById("related-questions-list"),
 
@@ -890,6 +894,7 @@ function renderQuestionDetail() {
   el.btnHideQuestion.textContent = p.hidden ? "Unhide" : "Hide";
   el.btnHideQuestion.classList.toggle("btn-active-mode", p.hidden);
   el.qNotesInput.value = p.notes;
+  renderNotesView();
 
   renderProblemPanel(q);
   renderHintsPanel(q);
@@ -1308,6 +1313,33 @@ function renderStudyGuidePanel(q) {
   el.panelGuide.appendChild(card);
 }
 
+function renderNotesView() {
+  const isPreview = state.notesViewMode === "preview";
+  if (el.btnNotesEdit) el.btnNotesEdit.classList.toggle("active", !isPreview);
+  if (el.btnNotesPreview) el.btnNotesPreview.classList.toggle("active", isPreview);
+  el.qNotesInput.classList.toggle("hidden", isPreview);
+  el.qNotesPreview.classList.toggle("hidden", !isPreview);
+
+  if (isPreview) {
+    el.qNotesPreview.replaceChildren();
+    const raw = el.qNotesInput.value || "";
+    if (!raw.trim()) {
+      const empty = document.createElement("p");
+      empty.className = "muted-text";
+      empty.textContent = "No notes yet. Switch to Raw Edit to write Markdown notes.";
+      el.qNotesPreview.appendChild(empty);
+    } else {
+      el.qNotesPreview.appendChild(renderMarkdown(raw));
+    }
+  }
+}
+
+function setNotesViewMode(mode) {
+  state.notesViewMode = mode === "preview" ? "preview" : "edit";
+  localStorage.setItem("swe6_notes_view", state.notesViewMode);
+  renderNotesView();
+}
+
 function renderRelatedQuestions(q) {
   const ids = (q.related_question_ids || []).filter((id) => state.questionsById.has(id));
   if (ids.length === 0) {
@@ -1585,6 +1617,22 @@ function bindEvents() {
     saveProgress(state.activeQuestionId, { hidden: next });
   });
 
+  [el.btnNotesEdit, el.btnNotesPreview].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener("click", () => setNotesViewMode(btn.dataset.notesView));
+  });
+
+  el.qNotesInput.addEventListener("keydown", (ev) => {
+    if (ev.key === "Tab") {
+      ev.preventDefault();
+      const start = el.qNotesInput.selectionStart;
+      const end = el.qNotesInput.selectionEnd;
+      el.qNotesInput.value = el.qNotesInput.value.slice(0, start) + "  " + el.qNotesInput.value.slice(end);
+      el.qNotesInput.selectionStart = el.qNotesInput.selectionEnd = start + 2;
+      el.qNotesInput.dispatchEvent(new Event("input"));
+    }
+  });
+
   let noteSaveTimer = null;
   el.qNotesInput.addEventListener("input", () => {
     if (state.activeQuestionId === null) return;
@@ -1843,6 +1891,11 @@ async function bootAuthenticatedApp() {
 
 async function init() {
   initTheme();
+  const savedNotesView = localStorage.getItem("swe6_notes_view");
+  if (savedNotesView === "preview" || savedNotesView === "edit") {
+    state.notesViewMode = savedNotesView;
+  }
+  renderNotesView();
   renderTimer();
   bindEvents();
   bindKeypadEvents();
