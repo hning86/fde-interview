@@ -1328,6 +1328,12 @@ function renderNotesPreviewContent() {
   }
 }
 
+function updateQuestionViewWidth() {
+  if (!el.questionView) return;
+  const isWideSplitNotes = state.activeTab === "notes" && state.notesShowEditor;
+  el.questionView.classList.toggle("wide-layout", isWideSplitNotes);
+}
+
 function renderNotesView() {
   const showEd = state.notesShowEditor;
   if (el.btnNotesToggleEditor) {
@@ -1340,6 +1346,7 @@ function renderNotesView() {
   el.qNotesInput.classList.toggle("hidden", !showEd);
   el.qNotesPreview.classList.remove("hidden");
   renderNotesPreviewContent();
+  updateQuestionViewWidth();
 }
 
 function toggleNotesEditor() {
@@ -1389,6 +1396,7 @@ function setActiveTab(tabName) {
   for (const [key, panel] of Object.entries(panels)) {
     panel.classList.toggle("hidden", key !== tabName);
   }
+  updateQuestionViewWidth();
   if (state.activeQuestionId !== null) {
     saveLastView(state.activeBank, state.activeQuestionId, tabName);
     restoreScrollForCurrentView();

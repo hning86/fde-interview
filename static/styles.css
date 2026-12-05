@@ -833,6 +833,12 @@ textarea:focus-visible {
 .question-view {
   max-width: 960px;
   margin: 0 auto;
+  transition: max-width 0.15s ease;
+}
+
+.question-view.wide-layout {
+  max-width: none;
+  width: 100%;
 }
 
 .q-header {
