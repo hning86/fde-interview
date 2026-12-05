@@ -231,21 +231,23 @@ class GeminiCoach:
         return (response.text or "").strip()
 
     def analyze_complexity(self, q: dict[str, Any], code_text: str) -> str:
-        """Analyze time and space complexity of a user's Python snippet using Gemini Neon."""
+        """Analyze time/space complexity and bugs in a user's Python snippet using Gemini Neon."""
         from google.genai import types
 
         client = self._get_client()
         prompt = (
             f"Interview Question: {q.get('title', '')}\n\n"
-            "Analyze the **Time and Space Complexity** of the following Python code written by the candidate.\n\n"
+            "Analyze the following Python code written by the candidate for **Time & Space Complexity** and **Bugs / Edge Cases**.\n\n"
             "```python\n"
             f"{code_text}\n"
             "```\n\n"
             "Formatting requirements:\n"
             "- Start with the exact heading: `#### Time and Space Complexity`\n"
-            "- Include concise bullet points for **Time Complexity** (overall Big-O + brief per-step breakdown defining all variables) "
-            "and **Space Complexity** (auxiliary space + call stack / data structures).\n"
-            "- If there is a subtle bottleneck or edge-case complexity caveat, add one short bullet for **Notes**.\n"
+            "- Include concise bullet points for:\n"
+            "  - **Time Complexity:** overall Big-O + brief per-step breakdown defining all variables.\n"
+            "  - **Space Complexity:** auxiliary space + call stack / data structures.\n"
+            "  - **Bugs & Edge Cases:** clearly point out any correctness bugs, off-by-one errors, unhandled edge cases, "
+            "or subtle pitfalls you see in the code (with brief fix suggestions). If the code looks correct, state that no bugs were found and note any minor edge cases to double-check.\n"
             "- Do NOT include any other headings (`#`..`####`) or fenced code blocks in your response.\n"
         )
         response = client.models.generate_content(
@@ -253,8 +255,8 @@ class GeminiCoach:
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=(
-                    "You are a Google Staff Software Engineer giving crisp, accurate Big-O time and space "
-                    "complexity analysis for a candidate's Python interview code."
+                    "You are a Google Staff Software Engineer reviewing a candidate's Python interview code. "
+                    "Give crisp, accurate Big-O time/space complexity analysis and catch any real bugs or edge-case issues."
                 ),
                 temperature=0.2,
                 max_output_tokens=16384,

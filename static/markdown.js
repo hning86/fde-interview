@@ -212,8 +212,8 @@ function createCodeBlock(codeText, language, blockIndex, options = {}) {
     const analyzeBtn = document.createElement("button");
     analyzeBtn.type = "button";
     analyzeBtn.className = "md-copy-btn md-analyze-btn";
-    analyzeBtn.textContent = "✦ Complexity";
-    analyzeBtn.title = "Analyze Time & Space Complexity with Gemini Neon";
+    analyzeBtn.textContent = "✦ Analyze";
+    analyzeBtn.title = "Analyze complexity & bugs with Gemini Neon";
     analyzeBtn.addEventListener("click", async () => {
       analyzeBtn.disabled = true;
       analyzeBtn.textContent = "Analyzing...";
@@ -221,7 +221,7 @@ function createCodeBlock(codeText, language, blockIndex, options = {}) {
         await onAnalyzeComplexity(blockIndex, currentCode);
       } catch {
         analyzeBtn.disabled = false;
-        analyzeBtn.textContent = "Retry Complexity";
+        analyzeBtn.textContent = "Retry Analyze";
       }
     });
     actions.appendChild(analyzeBtn);
