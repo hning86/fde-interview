@@ -86,8 +86,8 @@ Open `http://127.0.0.1:8765`. By default, local mode reads from `~/fde_interview
      --project=<YOUR_PROJECT> \
      --region=us-central1 \
      --source=. \
-     --memory=512Mi \
-     --cpu=1 \
+     --memory=1Gi \
+     --cpu=2 \
      --timeout=120 \
      --set-env-vars="^@^GCS_BUCKET=<YOUR_BUCKET>@GOOGLE_CLOUD_PROJECT=<YOUR_PROJECT>@GOOGLE_CLOUD_LOCATION=global@GEMINI_MODEL=gemini-4-hydrogen@STUDY_GUIDE_MODEL=gemini-4-neon@APP_PASSCODE_HASH=${PASSCODE_HASH}@SESSION_SECRET=${SESSION_SECRET}"
    ```
