@@ -343,7 +343,7 @@ export function renderMarkdown(markdown, defaultCodeLang = "", options = {}) {
     }
 
     // Heading
-    const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
+    const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
     if (headingMatch) {
       const level = Math.min(6, headingMatch[1].length);
       const h = document.createElement(`h${level}`);
@@ -459,8 +459,9 @@ export function renderMarkdown(markdown, defaultCodeLang = "", options = {}) {
       continue;
     }
 
-    // Paragraph
-    const paraLines = [];
+    // Paragraph (always consumes at least the current line so partial typing can never infinite-loop)
+    const paraLines = [lines[i]];
+    i += 1;
     while (
       i < lines.length &&
       lines[i].trim() &&
