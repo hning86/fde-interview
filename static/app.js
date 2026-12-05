@@ -1725,9 +1725,20 @@ function bindEvents() {
     const tag = document.activeElement?.tagName;
     const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 
-    if (ev.key === "Escape" && inInput) {
-      document.activeElement.blur();
-      return;
+    if (ev.key === "Escape") {
+      if (state.activeTab === "notes" && state.notesShowEditor && state.activeQuestionId !== null) {
+        const anyDialogOpen = document.querySelector("dialog[open]");
+        if (!anyDialogOpen) {
+          ev.preventDefault();
+          if (inInput) document.activeElement.blur();
+          toggleNotesEditor();
+          return;
+        }
+      }
+      if (inInput) {
+        document.activeElement.blur();
+        return;
+      }
     }
     if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && ev.key.toLowerCase() === "e" && state.activeTab === "notes" && state.activeQuestionId !== null) {
       ev.preventDefault();
