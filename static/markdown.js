@@ -5,6 +5,7 @@
  */
 
 import { renderMath } from "./math.js";
+import { isPythonLanguage, renderHighlightedPython } from "./highlight.js";
 
 function isSafeUrl(rawUrl) {
   try {
@@ -89,7 +90,14 @@ function createCodeBlock(codeText, language, blockIndex, onEditCodeBlock) {
   let currentCode = codeText;
   const pre = document.createElement("pre");
   const code = document.createElement("code");
-  code.textContent = currentCode;
+  const renderCodeContent = (src) => {
+    if (isPythonLanguage(language)) {
+      renderHighlightedPython(code, src);
+    } else {
+      code.textContent = src;
+    }
+  };
+  renderCodeContent(currentCode);
   pre.appendChild(code);
 
   const copyBtn = document.createElement("button");
@@ -178,7 +186,7 @@ function createCodeBlock(codeText, language, blockIndex, onEditCodeBlock) {
         const ok = await onEditCodeBlock(blockIndex, updated);
         if (ok !== false) {
           currentCode = updated;
-          code.textContent = currentCode;
+          renderCodeContent(currentCode);
           exitEditMode();
           editBtn.textContent = "Saved ✓";
           setTimeout(() => {

@@ -1450,6 +1450,17 @@ details.collapsible[open] summary {
   font-size: inherit;
 }
 
+/* Python Syntax Highlighting */
+.tok-keyword { color: #c084fc; font-weight: 600; }
+.tok-constant { color: #fb923c; }
+.tok-builtin { color: #67e8f9; }
+.tok-function { color: #60a5fa; font-weight: 600; }
+.tok-class { color: #38bdf8; font-weight: 600; }
+.tok-decorator { color: #fbbf24; }
+.tok-string { color: #86efac; }
+.tok-number { color: #fcd34d; }
+.tok-comment { color: #94a3b8; font-style: italic; }
+
 .md-table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
