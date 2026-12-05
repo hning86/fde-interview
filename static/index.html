@@ -293,21 +293,19 @@
                       <h3>Personal Study Notes</h3>
                       <span id="notes-storage-hint" class="muted-text">Auto-saved</span>
                     </div>
-                    <div class="segmented" role="group" aria-label="Notes view mode">
-                      <button id="btn-notes-edit" class="seg-btn active" type="button" data-notes-view="edit">
-                        Raw Edit
-                      </button>
-                      <button id="btn-notes-preview" class="seg-btn" type="button" data-notes-view="preview">
-                        Rendered
-                      </button>
-                    </div>
+                    <button id="btn-notes-toggle-editor" class="btn btn-sm" type="button" title="Hide or show Markdown editor (e or ⌘E)">
+                      Hide Editor
+                    </button>
                   </div>
-                  <textarea
-                    id="q-notes-input"
-                    class="notes-textarea"
-                    placeholder="Write Markdown notes (supports headings, lists, tables, ```code``` blocks, and $LaTeX$ math)..."
-                  ></textarea>
-                  <div id="q-notes-preview" class="notes-preview hidden"></div>
+                  <div id="notes-panes" class="notes-panes">
+                    <textarea
+                      id="q-notes-input"
+                      class="notes-textarea"
+                      placeholder="Write Markdown notes (supports headings, lists, tables, ```code``` blocks, and $LaTeX$ math)..."
+                      aria-label="Personal study notes Markdown editor"
+                    ></textarea>
+                    <div id="q-notes-preview" class="notes-preview" aria-label="Rendered study notes preview"></div>
+                  </div>
                 </div>
                 <div id="related-questions-box" class="related-box hidden">
                   <h3>Related Questions</h3>
@@ -384,6 +382,7 @@
         <div><dt><kbd>1</kbd> – <kbd>7</kbd></dt><dd>Switch tabs (Problem, Hints, Solution, L6 Rubric, Study Guide, Notes, Ask Gemini)</dd></div>
         <div><dt><kbd>b</kbd></dt><dd>Bookmark / Unbookmark current question</dd></div>
         <div><dt><kbd>h</kbd></dt><dd>Hide / Unhide current question</dd></div>
+        <div><dt><kbd>e</kbd> / <kbd>⌘E</kbd></dt><dd>Hide / Show Markdown editor in Notes</dd></div>
         <div><dt><kbd>t</kbd></dt><dd>Start / Pause 45-minute mock timer</dd></div>
         <div><dt><kbd>?</kbd></dt><dd>Show this shortcuts guide</dd></div>
         <div><dt><kbd>Esc</kbd></dt><dd>Close dialogs / blur input</dd></div>

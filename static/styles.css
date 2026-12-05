@@ -1508,9 +1508,20 @@ details.collapsible[open] summary {
 .notes-header h3,
 .related-box h3 { margin: 0; }
 
+.notes-panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.notes-panes.preview-only {
+  grid-template-columns: 1fr;
+}
+
 .notes-textarea {
   width: 100%;
-  min-height: 260px;
+  min-height: 360px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
@@ -1524,11 +1535,12 @@ details.collapsible[open] summary {
 }
 
 .notes-preview {
-  min-height: 260px;
+  min-height: 360px;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg);
+  overflow-x: auto;
 }
 
 .related-list {
@@ -1655,7 +1667,8 @@ kbd {
     font-size: 1.25rem;
   }
 
-  .dash-columns {
+  .dash-columns,
+  .notes-panes {
     grid-template-columns: 1fr;
   }
 
